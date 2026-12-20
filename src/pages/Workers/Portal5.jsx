@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { ArrowDown, BadgePlus, Bell, Check, Clock3, CloudUpload, FileText, Info, UserRound } from 'lucide-react'
 import { portalStyles as s } from '../../components/portalStyles.js'
 import { readProjectUploads } from '../../utils/projectUploads.js'
-import { ASSIGNED_PROJECTS_KEY, loadWorkerAssignedProjects } from '../../utils/assignedProjects.js'
+import { ASSIGNED_PROJECTS_KEY, getCurrentWorkerId, getWorkerRouteHash, loadWorkerAssignedProjects } from '../../utils/assignedProjects.js'
+import { findWorkerAccount } from '../../utils/profileStorage.js'
 
 const initialProjects = [
   { id: 'focus-level-learner-3', name: 'Focus Level Learner 3', learners: 3, date: '05-02-2026', amount: '+86,000', status: 'pending' },
@@ -16,14 +17,16 @@ const csvCell = (value) => {
 }
 
 function Portal5() {
+  const workerId = getCurrentWorkerId()
+  const worker = workerId ? findWorkerAccount(workerId) : null
   const [initialUploadState] = useState(() => {
     try {
-      return { uploads: readProjectUploads(), error: '' }
+      return { uploads: readProjectUploads(workerId), error: '' }
     } catch (error) {
       return { uploads: [], error: error instanceof Error ? error.message : 'Saved project submissions could not be loaded.' }
     }
   })
-  const [projects, setProjects] = useState(() => loadWorkerAssignedProjects(initialProjects))
+  const [projects, setProjects] = useState(() => loadWorkerAssignedProjects(initialProjects, workerId))
   const [projectUploads] = useState(initialUploadState.uploads)
   const [uploadStorageError] = useState(initialUploadState.error)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
@@ -32,13 +35,13 @@ function Portal5() {
   useEffect(() => {
     const refreshAssignedProjects = (event) => {
       if (event.key === ASSIGNED_PROJECTS_KEY || event.key === null) {
-        setProjects(loadWorkerAssignedProjects(initialProjects))
+        setProjects(loadWorkerAssignedProjects(initialProjects, workerId))
       }
     }
 
     window.addEventListener('storage', refreshAssignedProjects)
     return () => window.removeEventListener('storage', refreshAssignedProjects)
-  }, [])
+  }, [workerId])
   const submittedProjectNames = new Set(projectUploads.map((upload) => upload.name.trim().toLowerCase()))
   const projectsWithStatus = projects.map((project) => ({
     ...project,
@@ -59,7 +62,7 @@ function Portal5() {
   return (
     <section className={s.projectPortalPage} aria-labelledby="portal5-title">
       <header className={s.projectPortalHeading}>
-        <h1 id="portal5-title" className={s.title}>Hello, <span className={s.titleAccent}>Godsent!</span></h1>
+        <h1 id="portal5-title" className={s.title}>Hello, <span className={s.titleAccent}>{worker?.name || 'Godsent'}!</span></h1>
         <div className={s.projectPortalNotificationWrap}>
           <button className={s.notification} type="button" aria-label={notificationsOpen ? 'Hide notifications' : 'Show notifications, one unread'} aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen((open) => !open)}><Bell size={20} fill="currentColor" aria-hidden="true" /><span className={s.notificationCount}>1</span></button>
           {notificationsOpen && <div className={s.notificationPopover} role="status">You have one new supervisor update.</div>}
@@ -74,7 +77,7 @@ function Portal5() {
             ].map((item) => (
               <button className={`${s.statCard} ${item.key === 'all' ? 'ring-2 ring-[#ff322c]' : ''}`} key={item.key} type="button" aria-pressed={item.key === 'all'} onClick={() => {
                 if (item.key === 'pending') {
-                  window.location.hash = '#portal6'
+                  window.location.hash = getWorkerRouteHash('portal6', workerId)
                   return
                 }
                 setNotice({ type: 'success', message: 'Showing all assigned projects.' })
@@ -98,7 +101,7 @@ function Portal5() {
             </div>
           </section>
           <div className={s.projectPortalUploadBox}><CloudUpload className={s.uploadIcon} size={36} strokeWidth={1.8} aria-hidden="true" /><div className={s.uploadCopy}><strong className={s.uploadTitle}>Upload Completed Project</strong><span className={s.uploadHelp}>Add project details and choose a document (Max 100MB)</span></div>
-            <button className={s.chooseFile} type="button" onClick={() => { window.location.hash = '#ucp?returnTo=portal5' }}>Choose File</button>
+            <button className={s.chooseFile} type="button" onClick={() => { window.location.hash = `${getWorkerRouteHash('ucp', workerId)}${workerId ? '&' : '?'}returnTo=portal5` }}>Choose File</button>
           </div>
           {uploadStorageError && <p className={`${s.notice} ${s.errorNotice}`} role="alert">{uploadStorageError}</p>}
           {notice && <p className={`${s.notice} ${notice.type === 'error' ? s.errorNotice : ''}`} role={notice.type === 'error' ? 'alert' : 'status'}>{notice.type === 'error' ? null : <Check className="shrink-0" size={18} aria-hidden="true" />}{notice.message}</p>}

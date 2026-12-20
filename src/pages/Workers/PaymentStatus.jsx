@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowDown, ChevronRight, Info } from 'lucide-react'
+import { ArrowDown, ChevronRight } from 'lucide-react'
 
 const months = [
   'January', 'February', 'March', 'April',
@@ -64,11 +64,7 @@ function PaymentStatus() {
         </div>
       </section>
 
-      <footer className="mt-[22px] flex items-center justify-between gap-5 max600:items-start max600:gap-4 max460:flex-col print:hidden">
-        <p className="m-0 flex items-center gap-[10px] text-[12px] leading-[1.4] text-[#182940]">
-          <Info className="shrink-0 text-[#1546af]" size={16} fill="currentColor" stroke="white" aria-hidden="true" />
-          <span>Click here to <a className="text-blue hover:underline" href="#edit-profile">update payment details</a></span>
-        </p>
+      <footer className="mt-[22px] flex items-center justify-end gap-5 max600:items-start max600:gap-4 max460:flex-col print:hidden">
         <button
           className="inline-flex min-h-[31px] shrink-0 cursor-pointer items-center justify-center rounded-[5px] border-0 bg-blue px-[15px] text-[12px] font-bold text-white transition-colors duration-[160ms] hover:bg-blue-dark max600:min-h-10 max460:w-full"
           type="button"

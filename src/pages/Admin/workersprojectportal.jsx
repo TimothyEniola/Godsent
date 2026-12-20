@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowDown, BadgePlus, Check, Clock3, FileText, Info, UserRound, X } from 'lucide-react'
-import { readAssignedProjects, saveAssignedProject } from '../../utils/assignedProjects.js'
+import { ASSIGNED_PROJECTS_KEY, readAssignedProjects, saveAssignedProject } from '../../utils/assignedProjects.js'
+import { findWorkerAccount } from '../../utils/profileStorage.js'
 
 const MAX_FILE_SIZE = 100 * 1024 * 1024
 const ACCEPTED_EXTENSIONS = new Set(['pdf', 'docx', 'zip', 'jpg', 'jpeg', 'png'])
@@ -30,14 +31,29 @@ function formatFileSize(size) {
   return `${(size / (1024 * 1024)).toFixed(1)} MB`
 }
 
-function Workersprojectportal() {
+function Workersprojectportal({ workerId = '' }) {
   const fileInputRef = useRef(null)
   const formRef = useRef(null)
+  const [worker] = useState(() => workerId ? findWorkerAccount(workerId) : null)
   const [details, setDetails] = useState(initialDetails)
   const [selectedFile, setSelectedFile] = useState(null)
-  const [assignedProjects, setAssignedProjects] = useState(readAssignedProjects)
+  const [assignedProjects, setAssignedProjects] = useState(() => readAssignedProjects()
+    .filter((project) => workerId ? project.workerId === workerId : !project.workerId))
   const [activeView, setActiveView] = useState('assign')
   const [message, setMessage] = useState(null)
+  const [isSending, setIsSending] = useState(false)
+
+  useEffect(() => {
+    const refreshProjects = (event) => {
+      if (event.key === ASSIGNED_PROJECTS_KEY || event.key === null) {
+        setAssignedProjects(readAssignedProjects()
+          .filter((project) => workerId ? project.workerId === workerId : !project.workerId))
+      }
+    }
+
+    window.addEventListener('storage', refreshProjects)
+    return () => window.removeEventListener('storage', refreshProjects)
+  }, [workerId])
 
   const visibleProjects = activeView === 'pending'
     ? assignedProjects.filter((project) => project.status === 'pending')
@@ -77,7 +93,12 @@ function Workersprojectportal() {
     if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
-  function handleSendFile() {
+  async function handleSendFile() {
+    if (workerId && !worker) {
+      setMessage({ type: 'error', text: 'This worker account could not be found. Return to Choose Workers and select an account.' })
+      return
+    }
+
     if (!selectedFile) {
       fileInputRef.current?.click()
       return
@@ -85,17 +106,25 @@ function Workersprojectportal() {
 
     if (!formRef.current?.reportValidity()) return
 
+    setIsSending(true)
     try {
-      const savedProject = saveAssignedProject({
+      const savedProject = await saveAssignedProject({
         ...details,
+        workerId,
         date: displayDate(details.dateAssigned),
         duration: details.projectDuration,
         file: selectedFile,
       })
       setAssignedProjects((current) => [savedProject, ...current])
-      setMessage({ type: 'success', text: 'Project updated successfully' })
+      setMessage({ type: 'success', text: worker ? `Project assigned to ${worker.name}` : 'Project updated successfully' })
+      setDetails(initialDetails)
+      setSelectedFile(null)
+      if (formRef.current) formRef.current.reset()
+      if (fileInputRef.current) fileInputRef.current.value = ''
     } catch (error) {
       setMessage({ type: 'error', text: error instanceof Error ? error.message : 'The project could not be saved.' })
+    } finally {
+      setIsSending(false)
     }
   }
 
@@ -105,7 +134,17 @@ function Workersprojectportal() {
   }
 
   return (
-    <section className="relative mx-auto mt-0 w-[min(94%,1200px)] flex-1 pb-12 text-[#15283f] max760:w-[min(90%,640px)] max460:w-[94%]" aria-label="Workers project portal">
+    <section className="relative mx-auto mt-0 w-[min(94%,1200px)] flex-1 pb-12 text-[#15283f] max760:w-[min(90%,640px)] max460:w-[94%]" aria-label={worker ? `Project portal for ${worker.name}` : 'Workers project portal'}>
+      {worker && (
+        <header className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-line pb-4">
+          <div>
+            <p className="mb-1 text-[12px] font-bold uppercase tracking-[.1em] text-blue">Assigning project to</p>
+            <h1 className="m-0 font-display text-[24px] font-extrabold text-[#203247]">{worker.name}</h1>
+          </div>
+          <span className="text-[13px] text-[#73829a]">{worker.email}</span>
+        </header>
+      )}
+      {workerId && !worker && <p className="mb-5 rounded-lg bg-[#fff1f1] p-4 text-[14px] text-[#bb3441]" role="alert">This worker account could not be found. <a className="font-bold underline" href="#choose-workers">Return to Choose Workers</a>.</p>}
       <div className="grid grid-cols-[clamp(190px,22vw,250px)_minmax(0,1fr)] items-start gap-[clamp(24px,4vw,48px)] max760:grid-cols-1 max760:gap-6">
         <aside className="min-h-[420px] rounded-xl bg-portal-panel px-5 py-5 max760:order-2 max760:min-h-0" aria-labelledby="project-supervisor-title">
           <h2 id="project-supervisor-title" className="mt-0 mb-5 font-display text-[14px] font-extrabold uppercase leading-[1.2] text-[#0753de]">Supervisor Panel</h2>
@@ -175,19 +214,19 @@ function Workersprojectportal() {
                   <span className="text-[12px] leading-[1.35] text-[#8190a8]">{selectedFile ? 'Ready to send' : 'PDF, DOCX, ZIP, JPG, PNG · Max 100MB'}</span>
                 </div>
                 <input ref={fileInputRef} className="sr-only" type="file" accept=".pdf,.docx,.zip,.jpg,.jpeg,.png" onChange={handleFileChange} aria-label="Choose a project file" />
-                <button className="min-h-[46px] min-w-[108px] cursor-pointer rounded-lg border-0 bg-blue px-5 text-[13px] font-bold text-white transition-colors hover:bg-blue-dark focus-visible:outline-2 focus-visible:outline-blue/40 focus-visible:outline-offset-2 max460:col-start-2 max460:min-w-[100px] max460:justify-self-end max460:px-3" type="button" onClick={handleSendFile}>
-                  {selectedFile ? 'Send File' : 'Choose File'}
+                <button className="min-h-[46px] min-w-[108px] cursor-pointer rounded-lg border-0 bg-blue px-5 text-[13px] font-bold text-white transition-colors hover:bg-blue-dark focus-visible:outline-2 focus-visible:outline-blue/40 focus-visible:outline-offset-2 max460:col-start-2 max460:min-w-[100px] max460:justify-self-end max460:px-3 disabled:cursor-wait disabled:opacity-70" type="button" onClick={handleSendFile} disabled={isSending}>
+                  {isSending ? 'Sending…' : selectedFile ? 'Send File' : 'Choose File'}
                 </button>
               </div>
 
               {message && (
                 <p className={`mt-6 mb-0 flex min-h-6 items-center justify-center gap-2 text-[14px] ${message.type === 'error' ? 'text-[#bb3441]' : 'text-[#203247]'}`} role={message.type === 'error' ? 'alert' : 'status'}>
-                  {message.type === 'success' ? <><span>Project updated <strong className="font-semibold text-blue">successfully</strong></span><Check className="shrink-0 text-success" size={20} strokeWidth={3} aria-hidden="true" /></> : <span>{message.text}</span>}
+                  {message.type === 'success' ? <><span>{message.text}</span><Check className="shrink-0 text-success" size={20} strokeWidth={3} aria-hidden="true" /></> : <span>{message.text}</span>}
                 </p>
               )}
               <p className="mt-3 mb-0 flex items-start gap-2 text-[11px] leading-[1.45] text-[#73829a] max460:text-[12px]">
                 <Info className="mt-0.5 shrink-0 text-blue" size={14} aria-hidden="true" />
-                <span>Assignments are saved in this browser preview. The selected file itself is not uploaded to a server.</span>
+                <span>Assignments and files are saved in this browser preview for the selected worker; nothing is sent to a server.</span>
               </p>
             </>
           ) : (

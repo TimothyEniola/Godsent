@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { ArrowDown, BadgePlus, Bell, CloudUpload, FileText, Info, UserRound } from 'lucide-react'
 import { portalStyles as s } from '../../components/portalStyles.js'
 import { readProjectUploads } from '../../utils/projectUploads.js'
-import { ASSIGNED_PROJECTS_KEY, loadWorkerAssignedProjects } from '../../utils/assignedProjects.js'
+import { ASSIGNED_PROJECTS_KEY, getCurrentWorkerId, getWorkerRouteHash, loadWorkerAssignedProjects } from '../../utils/assignedProjects.js'
+import { findWorkerAccount } from '../../utils/profileStorage.js'
 
 const initialProjects = [
   { id: 'focus-level-learner-3', name: 'Focus Level Learner 3', learners: 3, date: '05-02-2026', status: 'pending' },
@@ -11,14 +12,16 @@ const initialProjects = [
 ]
 
 function Portal6() {
+  const workerId = getCurrentWorkerId()
+  const worker = workerId ? findWorkerAccount(workerId) : null
   const [initialUploadState] = useState(() => {
     try {
-      return { uploads: readProjectUploads(), error: '' }
+      return { uploads: readProjectUploads(workerId), error: '' }
     } catch (error) {
       return { uploads: [], error: error instanceof Error ? error.message : 'Saved project submissions could not be loaded.' }
     }
   })
-  const [projects, setProjects] = useState(() => loadWorkerAssignedProjects(initialProjects))
+  const [projects, setProjects] = useState(() => loadWorkerAssignedProjects(initialProjects, workerId))
   const [projectUploads] = useState(initialUploadState.uploads)
   const [uploadStorageError] = useState(initialUploadState.error)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
@@ -26,13 +29,13 @@ function Portal6() {
   useEffect(() => {
     const refreshAssignedProjects = (event) => {
       if (event.key === ASSIGNED_PROJECTS_KEY || event.key === null) {
-        setProjects(loadWorkerAssignedProjects(initialProjects))
+        setProjects(loadWorkerAssignedProjects(initialProjects, workerId))
       }
     }
 
     window.addEventListener('storage', refreshAssignedProjects)
     return () => window.removeEventListener('storage', refreshAssignedProjects)
-  }, [])
+  }, [workerId])
   const submittedProjectNames = new Set(projectUploads.map((upload) => upload.name.trim().toLowerCase()))
   const projectsWithStatus = projects.map((project) => ({
     ...project,
@@ -43,7 +46,7 @@ function Portal6() {
   return (
     <section className={s.projectPortalPage} aria-labelledby="portal6-title">
       <header className={s.projectPortalHeading}>
-        <h1 id="portal6-title" className={s.title}>Hello, <span className={s.titleAccent}>Godsent!</span></h1>
+        <h1 id="portal6-title" className={s.title}>Hello, <span className={s.titleAccent}>{worker?.name || 'Godsent'}!</span></h1>
         <div className={s.projectPortalNotificationWrap}>
           <button className={s.notification} type="button" aria-label={notificationsOpen ? 'Hide notifications' : 'Show notifications, one unread'} aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen((open) => !open)}><Bell size={20} fill="currentColor" aria-hidden="true" /><span className={s.notificationCount}>1</span></button>
           {notificationsOpen && <div className={s.notificationPopover} role="status">You have one new supervisor update.</div>}
@@ -57,7 +60,7 @@ function Portal6() {
               { key: 'pending', label: 'Total Pending projects', value: pendingCount },
             ].map((item) => (
               <button className={`${s.statCard} cursor-pointer text-left transition-[transform,box-shadow] hover:-translate-y-px hover:shadow-[0_10px_20px_rgb(18_96_245_/_14%)] ${item.key === 'pending' ? 'ring-2 ring-[#ff322c]' : ''}`} key={item.key} type="button" aria-pressed={item.key === 'pending'} onClick={() => {
-                if (item.key === 'all') window.location.hash = '#portal5'
+                if (item.key === 'all') window.location.hash = getWorkerRouteHash('portal5', workerId)
               }}>
                 <FileText className={s.statIcon} size={22} fill="white" aria-hidden="true" />
                 <span className={s.statLabel}>{item.label}</span>
@@ -79,7 +82,7 @@ function Portal6() {
           </section>
           <div className={s.projectPortalUploadBox}>
             <CloudUpload className={s.uploadIcon} size={36} strokeWidth={1.8} aria-hidden="true" /><div className={s.uploadCopy}><strong className={s.uploadTitle}>Upload Completed Project</strong><span className={s.uploadHelp}>Add project details and choose a document (Max 100MB)</span></div>
-            <button className={s.chooseFile} type="button" onClick={() => { window.location.hash = '#ucp?returnTo=portal6' }}>Choose File</button>
+            <button className={s.chooseFile} type="button" onClick={() => { window.location.hash = `${getWorkerRouteHash('ucp', workerId)}${workerId ? '&' : '?'}returnTo=portal6` }}>Choose File</button>
           </div>
           {uploadStorageError && <p className={`${s.notice} ${s.errorNotice}`} role="alert">{uploadStorageError}</p>}
           <a className={s.contact} href="mailto:supervisor@godsent.com?subject=Pending%20projects%20support"><Info className={s.contactIcon} size={18} fill="currentColor" stroke="white" aria-hidden="true" /><span>Click here to <strong className={s.contactLink}>contact your supervisor</strong></span></a>

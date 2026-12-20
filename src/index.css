@@ -38,42 +38,6 @@
   animation: admin-home-enter 560ms cubic-bezier(.2, .75, .25, 1) 100ms both;
 }
 
-@media (max-width: 480px) {
-  .admin-compact-header {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 12px;
-    min-height: 60px;
-  }
-
-  .admin-compact-header > h1 {
-    position: static;
-    width: auto;
-    transform: none;
-    translate: none;
-    white-space: normal;
-    text-align: center;
-    font-size: 13px;
-  }
-
-  .admin-compact-header > div button {
-    width: auto;
-    gap: 4px;
-    padding-inline: 12px;
-    font-size: 12px;
-  }
-}
-
-@media (max-width: 380px) {
-  .admin-compact-header > h1 {
-    font-size: 11px;
-  }
-
-  .admin-compact-header > div button {
-    padding-inline: 8px;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .admin-home-reveal,
   .admin-home-reveal-delay {

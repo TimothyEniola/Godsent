@@ -1,4 +1,14 @@
+import { deleteProjectAttachment, saveProjectAttachment } from './projectAttachments.js'
+
 export const ASSIGNED_PROJECTS_KEY = 'godsent-assigned-projects'
+
+export function getCurrentWorkerId() {
+  return new URLSearchParams(window.location.hash.split('?')[1] || '').get('worker') || ''
+}
+
+export function getWorkerRouteHash(route, workerId = getCurrentWorkerId()) {
+  return workerId ? `#${route}?worker=${encodeURIComponent(workerId)}` : `#${route}`
+}
 
 export function readAssignedProjects() {
   try {
@@ -21,9 +31,10 @@ export function readAssignedProjects() {
   }
 }
 
-export function saveAssignedProject(project) {
+export async function saveAssignedProject(project) {
   const savedProject = {
     id: `assigned-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    ...(project.workerId ? { workerId: project.workerId } : {}),
     name: project.projectDetails.trim(),
     learners: Number(project.learners),
     date: project.date,
@@ -36,21 +47,32 @@ export function saveAssignedProject(project) {
   }
 
   const projects = readAssignedProjects()
+  await saveProjectAttachment(savedProject.id, project.file)
 
   try {
     window.localStorage.setItem(ASSIGNED_PROJECTS_KEY, JSON.stringify([savedProject, ...projects]))
   } catch (error) {
+    try {
+      await deleteProjectAttachment(savedProject.id)
+    } catch (cleanupError) {
+      throw new AggregateError([error, cleanupError], 'The project could not be saved consistently.', { cause: cleanupError })
+    }
     throw new Error('The project could not be saved in this browser.', { cause: error })
   }
 
   return savedProject
 }
 
-export function loadWorkerAssignedProjects(defaultProjects) {
-  const assignedProjects = readAssignedProjects().map((project) => ({
-    ...project,
-    amount: project.paymentAccount || '—',
-  }))
+export function loadWorkerAssignedProjects(defaultProjects, workerId = '') {
+  const savedProjects = readAssignedProjects()
+  const assignedProjects = savedProjects
+    .filter((project) => workerId ? project.workerId === workerId : !project.workerId)
+    .map((project) => ({
+      ...project,
+      amount: project.paymentAccount || '—',
+    }))
+  if (workerId) return assignedProjects
+
   const assignedNames = new Set(assignedProjects.map((project) => project.name.trim().toLowerCase()))
 
   return [

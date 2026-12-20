@@ -1,15 +1,26 @@
 import { useState } from 'react'
 import { ArrowDown, CircleCheck, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react'
 import portalIllustration from '../../assets/signin-portal-illustration.svg'
+import { createWorkerInvitation } from '../../utils/profileStorage.js'
 
 function Createaccount() {
   const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [passwordVisible, setPasswordVisible] = useState(false)
-  const [statusMessage, setStatusMessage] = useState('')
+  const [invitationId, setInvitationId] = useState('')
+  const [feedback, setFeedback] = useState(null)
 
   function handleSubmit(event) {
     event.preventDefault()
-    setStatusMessage('Account created successfully')
+    try {
+      const invitation = createWorkerInvitation(email)
+      setInvitationId(invitation.id)
+      setPassword('')
+      setFeedback({ type: 'success', message: `Demo invitation sent to ${invitation.email}.` })
+    } catch (error) {
+      setInvitationId('')
+      setFeedback({ type: 'error', message: error instanceof Error ? error.message : 'The invitation could not be created.' })
+    }
   }
 
   return (
@@ -20,8 +31,10 @@ function Createaccount() {
 
         <form className="flex w-full max-w-[400px] flex-col" onSubmit={handleSubmit}>
           <label className="mb-[7px] text-[10px] font-medium text-[#58687e] min1100:text-[12px] min1100:font-bold" htmlFor="create-worker-email">Email Address</label>
-          <div className="flex h-[38px] w-full items-center gap-[10px] rounded-md border border-transparent bg-field px-[10px] transition-[border-color,box-shadow,background] duration-[160ms] focus-within:border-[#8ab0ff] focus-within:bg-white focus-within:shadow-[0_0_0_3px_rgb(18_96_245_/_9%)]">
-            <Mail className="shrink-0 text-blue" size={15} fill="currentColor" stroke="white" aria-hidden="true" />
+          <div className="group flex h-[38px] w-full items-center gap-[10px] rounded-md border border-transparent bg-field pl-[6px] pr-[10px] transition-[border-color,box-shadow,background] duration-[160ms] focus-within:border-[#8ab0ff] focus-within:bg-white focus-within:shadow-[0_0_0_3px_rgb(18_96_245_/_9%)]">
+            <span className="grid size-[26px] shrink-0 place-items-center rounded-[5px] bg-blue/10 text-blue transition-colors duration-[160ms] group-focus-within:bg-blue group-focus-within:text-white" aria-hidden="true">
+              <Mail size={15} strokeWidth={2.25} />
+            </span>
             <input
               className="h-full min-w-0 w-full border-0 bg-transparent p-0 text-[11px] text-[#626c79] outline-hidden placeholder:text-[#98a4b6] min1100:text-[13px] min1100:font-semibold"
               id="create-worker-email"
@@ -30,14 +43,16 @@ function Createaccount() {
               autoComplete="email"
               placeholder="godsentprojectteam@gmail.com"
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              onChange={(event) => { setEmail(event.target.value); setInvitationId(''); setFeedback(null) }}
               required
             />
           </div>
 
           <label className="mt-3 mb-[7px] text-[10px] font-medium text-[#58687e] min1100:text-[12px] min1100:font-bold" htmlFor="create-worker-password">Password</label>
-          <div className="flex h-[38px] w-full items-center gap-[10px] rounded-md border border-transparent bg-field px-[10px] transition-[border-color,box-shadow,background] duration-[160ms] focus-within:border-[#8ab0ff] focus-within:bg-white focus-within:shadow-[0_0_0_3px_rgb(18_96_245_/_9%)]">
-            <LockKeyhole className="shrink-0 text-blue" size={15} fill="currentColor" aria-hidden="true" />
+          <div className="group flex h-[38px] w-full items-center gap-[10px] rounded-md border border-transparent bg-field pl-[6px] pr-[10px] transition-[border-color,box-shadow,background] duration-[160ms] focus-within:border-[#8ab0ff] focus-within:bg-white focus-within:shadow-[0_0_0_3px_rgb(18_96_245_/_9%)]">
+            <span className="grid size-[26px] shrink-0 place-items-center rounded-[5px] bg-blue/10 text-blue transition-colors duration-[160ms] group-focus-within:bg-blue group-focus-within:text-white" aria-hidden="true">
+              <LockKeyhole size={15} strokeWidth={2.25} />
+            </span>
             <input
               className="h-full min-w-0 w-full border-0 bg-transparent p-0 text-[11px] text-[#626c79] outline-hidden placeholder:text-[#98a4b6] min1100:text-[13px] min1100:font-semibold"
               id="create-worker-password"
@@ -45,6 +60,8 @@ function Createaccount() {
               type={passwordVisible ? 'text' : 'password'}
               autoComplete="new-password"
               placeholder="••••••••••••"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
               minLength={8}
               required
             />
@@ -63,9 +80,20 @@ function Createaccount() {
           </button>
         </form>
 
-        <p className="mt-7 mb-0 flex min-h-5 items-center gap-2 text-[12px] text-[#263446] min1100:text-[14px] min1100:font-semibold" id="account-feedback" role="status" aria-live="polite">
-          {statusMessage && <><span>{statusMessage}</span><CircleCheck className="shrink-0 text-[#27c66f]" size={15} fill="currentColor" stroke="white" strokeWidth={2.5} aria-hidden="true" /></>}
-        </p>
+        <div className="mt-5 min-h-5 text-[12px] text-[#263446] min1100:text-[14px] min1100:font-semibold" id="account-feedback" aria-live="polite">
+          {feedback && (
+            <p className={`m-0 flex items-center gap-2 ${feedback.type === 'error' ? 'text-[#bb3441]' : 'text-success'}`} role={feedback.type === 'error' ? 'alert' : 'status'}>
+              {feedback.type === 'success' && <CircleCheck className="shrink-0" size={16} aria-hidden="true" />}
+              <span>{feedback.message}</span>
+            </p>
+          )}
+          {invitationId && (
+            <a className="mt-3 inline-flex min-h-10 items-center rounded-lg border border-blue px-4 font-bold text-blue transition-colors hover:bg-field" href={`#worker-invitations?open=${encodeURIComponent(invitationId)}`}>
+              Open demo worker inbox
+            </a>
+          )}
+          <p className="mt-3 mb-0 text-[11px] leading-[1.45] font-normal text-[#73829a]">The password is used for this presentation form only and is not saved. The invitation appears in the demo inbox; no email is delivered externally.</p>
+        </div>
       </div>
 
       <div className="flex min-w-0 items-center justify-center max620:hidden">

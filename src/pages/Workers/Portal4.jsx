@@ -10,7 +10,9 @@ import {
   UserRound,
 } from 'lucide-react'
 import { deleteProjectUpload, readProjectUploads } from '../../utils/projectUploads.js'
-import { ASSIGNED_PROJECTS_KEY, loadWorkerAssignedProjects } from '../../utils/assignedProjects.js'
+import { ASSIGNED_PROJECTS_KEY, getCurrentWorkerId, getWorkerRouteHash, loadWorkerAssignedProjects } from '../../utils/assignedProjects.js'
+import { findWorkerAccount } from '../../utils/profileStorage.js'
+import { readProjectAttachment } from '../../utils/projectAttachments.js'
 
 const initialProjects = [
   { id: 'focus-3', name: 'Focus Level Learner 3', learners: 3, date: '25-07-2026' },
@@ -20,10 +22,12 @@ const initialProjects = [
 ]
 
 function Portal4() {
-  const [projects, setProjects] = useState(() => loadWorkerAssignedProjects(initialProjects))
+  const workerId = getCurrentWorkerId()
+  const worker = workerId ? findWorkerAccount(workerId) : null
+  const [projects, setProjects] = useState(() => loadWorkerAssignedProjects(initialProjects, workerId))
   const [initialUploadState] = useState(() => {
     try {
-      return { projects: readProjectUploads(), error: '' }
+      return { projects: readProjectUploads(workerId), error: '' }
     } catch (error) {
       return { projects: [], error: error instanceof Error ? error.message : 'Saved project submissions could not be loaded.' }
     }
@@ -31,20 +35,21 @@ function Portal4() {
   const [uploadedProjects, setUploadedProjects] = useState(initialUploadState.projects)
   const [uploadStorageError, setUploadStorageError] = useState(initialUploadState.error)
   const [selectedProject, setSelectedProject] = useState(null)
-  const [projectOverview, setProjectOverview] = useState('uploaded')
+  const [projectOverview, setProjectOverview] = useState(workerId ? 'assigned' : 'uploaded')
   const [notice, setNotice] = useState('')
+  const [attachmentFeedback, setAttachmentFeedback] = useState(null)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
 
   useEffect(() => {
     const refreshAssignedProjects = (event) => {
       if (event.key === ASSIGNED_PROJECTS_KEY || event.key === null) {
-        setProjects(loadWorkerAssignedProjects(initialProjects))
+        setProjects(loadWorkerAssignedProjects(initialProjects, workerId))
       }
     }
 
     window.addEventListener('storage', refreshAssignedProjects)
     return () => window.removeEventListener('storage', refreshAssignedProjects)
-  }, [])
+  }, [workerId])
 
   function handleDeleteProject(project) {
     setProjects((current) => current.filter((item) => item.id !== project.id))
@@ -64,6 +69,26 @@ function Portal4() {
     }
   }
 
+  async function handleDownloadAssignedFile(project) {
+    try {
+      const file = await readProjectAttachment(project.id)
+      if (!file) throw new Error('The assigned file is not available in this browser.')
+
+      const fileUrl = URL.createObjectURL(file)
+      const link = document.createElement('a')
+      link.href = fileUrl
+      link.download = project.fileName
+      link.hidden = true
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      window.setTimeout(() => URL.revokeObjectURL(fileUrl), 1000)
+      setAttachmentFeedback({ type: 'success', message: `${project.fileName} download started.` })
+    } catch (error) {
+      setAttachmentFeedback({ type: 'error', message: error instanceof Error ? error.message : 'The assigned file could not be downloaded.' })
+    }
+  }
+
   const assignedProjectTotal = projects.length
   const uploadedProjectTotal = uploadedProjects.length
   const projectOverviewLabel = projectOverview === 'assigned' ? 'Assigned Projects' : 'Uploaded Projects'
@@ -74,7 +99,7 @@ function Portal4() {
     <section className="relative mx-auto mt-[-8px] w-[min(92%,1200px)] flex-1 pb-14 pl-10 text-[#15283f] max760:mt-[-5px] max760:w-[min(90%,640px)] max760:pb-12 max760:pl-6 max460:w-[94%] max460:pl-4" aria-labelledby="portal4-title">
       <header className="relative flex min-h-12 items-start justify-between">
         <div>
-          <h1 id="portal4-title" className="m-0 font-display text-[30px] font-extrabold leading-[1.12] tracking-[-.05em] text-[#203247] max460:text-2xl">Hello, <span className="text-blue">Godsent!</span></h1>
+          <h1 id="portal4-title" className="m-0 font-display text-[30px] font-extrabold leading-[1.12] tracking-[-.05em] text-[#203247] max460:text-2xl">Hello, <span className="text-blue">{worker?.name || 'Godsent'}!</span></h1>
           <p className="m-0 text-[0px]">Manage your assigned learners and uploaded projects.</p>
         </div>
         <div className="absolute top-[-8px] right-0 z-[2] max760:right-1">
@@ -93,7 +118,7 @@ function Portal4() {
               { key: 'assigned', label: 'Total Assigned projects', total: assignedProjectTotal },
               { key: 'uploaded', label: 'Total Uploaded projects', total: uploadedProjectTotal },
             ].map((item) => (
-              <button className={`grid h-[92px] min-w-0 cursor-pointer grid-cols-[24px_minmax(0,1fr)] grid-rows-[20px_36px] content-center items-center gap-x-[14px] rounded-xl border bg-blue px-6 py-2 text-left text-white transition-all duration-[160ms] hover:-translate-y-px hover:shadow-[0_10px_20px_rgb(18_96_245_/_14%)] max460:grid-cols-[20px_minmax(0,1fr)] max460:gap-x-[10px] max460:px-4 ${projectOverview === item.key ? 'border-2 border-[#ff322c]' : 'border border-transparent'}`} key={item.key} type="button" aria-pressed={projectOverview === item.key} onClick={() => { if (item.key === 'assigned') window.location.hash = '#portal5'; else setProjectOverview(item.key) }}>
+              <button className={`grid h-[92px] min-w-0 cursor-pointer grid-cols-[24px_minmax(0,1fr)] grid-rows-[20px_36px] content-center items-center gap-x-[14px] rounded-xl border bg-blue px-6 py-2 text-left text-white transition-all duration-[160ms] hover:-translate-y-px hover:shadow-[0_10px_20px_rgb(18_96_245_/_14%)] max460:grid-cols-[20px_minmax(0,1fr)] max460:gap-x-[10px] max460:px-4 ${projectOverview === item.key ? 'border-2 border-[#ff322c]' : 'border border-transparent'}`} key={item.key} type="button" aria-pressed={projectOverview === item.key} onClick={() => { if (item.key === 'assigned') window.location.hash = getWorkerRouteHash('portal5', workerId); else setProjectOverview(item.key) }}>
                 <FileText className="row-span-2 size-[22px]" size={22} fill="white" stroke="#1260f5" aria-hidden="true" />
                 <span className="overflow-hidden text-ellipsis whitespace-nowrap text-[14px] leading-[1.2] max460:text-[12px]">{item.label}</span>
                 <strong className="font-display text-[30px] font-extrabold leading-none">{item.total}</strong>
@@ -129,15 +154,21 @@ function Portal4() {
               <strong className="overflow-hidden text-ellipsis whitespace-nowrap text-[15px] font-bold">Upload Completed Project</strong>
               <span className="whitespace-nowrap text-[12px] text-[#8190a8] max460:whitespace-normal">Add project details and choose a document (Max 100MB)</span>
             </div>
-            <button className="h-[46px] min-w-[120px] cursor-pointer rounded-lg border-0 bg-blue px-5 text-[13px] font-bold text-white hover:bg-[#0d50d3] max460:min-w-[100px] max460:px-3" type="button" onClick={() => { window.location.hash = '#ucp?returnTo=project-portal' }}>Choose File</button>
+            <button className="h-[46px] min-w-[120px] cursor-pointer rounded-lg border-0 bg-blue px-5 text-[13px] font-bold text-white hover:bg-[#0d50d3] max460:min-w-[100px] max460:px-3" type="button" onClick={() => { window.location.hash = `${getWorkerRouteHash('ucp', workerId)}${workerId ? '&' : '?'}returnTo=project-portal` }}>Choose File</button>
           </div>
           {uploadStorageError && <p className="mt-3 mb-0 text-[13px] text-[#bb3441]" role="alert">{uploadStorageError}</p>}
 
           {selectedProject && (
-            <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-[#dfe8f7] bg-white px-4 py-3" role="status">
-              <div><strong className="block text-[14px]">{selectedProject.name}</strong><span className="mt-1 block text-[12px] text-[#73829a]">{selectedProject.learners} assigned learners · Due {selectedProject.date}</span></div>
-              <button className="cursor-pointer border-0 bg-transparent text-2xl leading-none text-[#73829a]" type="button" aria-label="Close project details" onClick={() => setSelectedProject(null)}>×</button>
-            </div>
+            <>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#dfe8f7] bg-white px-4 py-3" role="group" aria-label={`${selectedProject.name} details`}>
+                <div><strong className="block text-[14px]">{selectedProject.name}</strong><span className="mt-1 block text-[12px] text-[#73829a]">{selectedProject.learners} assigned learners · Due {selectedProject.date}</span>{selectedProject.fileName && <span className="mt-1 block text-[12px] text-[#73829a]">Assigned file: {selectedProject.fileName}</span>}</div>
+                <div className="flex items-center gap-3">
+                  {selectedProject.fileName && <button className="min-h-9 rounded-lg bg-blue px-3 text-[12px] font-bold text-white hover:bg-blue-dark" type="button" onClick={() => handleDownloadAssignedFile(selectedProject)}>Download file</button>}
+                  <button className="cursor-pointer border-0 bg-transparent text-2xl leading-none text-[#73829a]" type="button" aria-label="Close project details" onClick={() => setSelectedProject(null)}>×</button>
+                </div>
+              </div>
+              {attachmentFeedback && <p className={`mt-2 mb-0 text-[12px] ${attachmentFeedback.type === 'error' ? 'text-[#bb3441]' : 'text-success'}`} role={attachmentFeedback.type === 'error' ? 'alert' : 'status'}>{attachmentFeedback.message}</p>}
+            </>
           )}
           {notice && <p className="mt-3 mb-0 flex items-center gap-2 text-[13px] text-[#16825b]" role="status"><Check size={18} aria-hidden="true" />{notice}</p>}
 

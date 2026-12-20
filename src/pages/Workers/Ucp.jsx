@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { ArrowDown, FileArchive, Info, Send, UserRound, X } from 'lucide-react'
+import { getCurrentWorkerId, getWorkerRouteHash } from '../../utils/assignedProjects.js'
 import { saveProjectUpload } from '../../utils/projectUploads.js'
 
 const MAX_FILE_SIZE = 100 * 1024 * 1024
@@ -9,10 +10,11 @@ const WORKER_NOTE_KEY = 'godsent-worker-note'
 function getReturnPath() {
   const params = new URLSearchParams(window.location.hash.split('?')[1] || '')
   const returnTo = params.get('returnTo')
-  return ['portal5', 'portal6'].includes(returnTo) ? `#${returnTo}` : '#project-portal'
+  return getWorkerRouteHash(['portal5', 'portal6'].includes(returnTo) ? returnTo : 'project-portal', getCurrentWorkerId())
 }
 
 function Ucp() {
+  const workerId = getCurrentWorkerId()
   const fileInputRef = useRef(null)
   const [projectDetails, setProjectDetails] = useState('')
   const [learners, setLearners] = useState('')
@@ -85,8 +87,10 @@ function Ucp() {
         learners: learnerCount,
         date: new Intl.DateTimeFormat('en-GB').format(new Date(`${uploadedDate}T00:00:00`)).replaceAll('/', '-'),
         fileName: selectedFile.name,
+        workerId,
       })
-      window.location.hash = `#pus?returnTo=${encodeURIComponent(returnPath.slice(1))}`
+      const returnTo = returnPath.slice(1).split('?')[0]
+      window.location.hash = `#pus?returnTo=${encodeURIComponent(returnTo)}${workerId ? `&worker=${encodeURIComponent(workerId)}` : ''}`
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'The project submission could not be saved.')
     }

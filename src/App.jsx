@@ -13,7 +13,9 @@ import Adminhomepage from './pages/Admin/Adminhomepage.jsx'
 import Createaccount from './pages/Admin/Createaccount.jsx'
 import Chooseworkers from './pages/Admin/Chooseworkers.jsx'
 import Workersprojectportal from './pages/Admin/workersprojectportal.jsx'
+import WorkerInvitations from './pages/Admin/WorkerInvitations.jsx'
 import EditProfilePage from './pages/Workers/EditProfilePage.jsx'
+import WorkerProfileSetup from './pages/Workers/WorkerProfileSetup.jsx'
 import Profile from './pages/Workers/Profile.jsx'
 import PaymentStatus from './pages/Workers/PaymentStatus.jsx'
 import Ucp from './pages/Workers/Ucp.jsx'
@@ -31,11 +33,15 @@ function App() {
   }, [])
 
   const normalizedPath = currentPath.toLowerCase().split('?')[0]
+  const routeQuery = new URLSearchParams(currentPath.split('?')[1] || '')
   const isAdminHomeRoute = ['#admin-home', '#admin', '#admin-portal', '#administrator-portal', '#adminhomepage'].includes(normalizedPath)
   const isCreateAccountRoute = ['#create-account', '#createaccount'].includes(normalizedPath)
   const isChooseWorkersRoute = ['#choose-workers', '#chooseworkers'].includes(normalizedPath)
   const isAdminProjectPortalRoute = ['#workers-project-portal', '#workersprojectportal', '#admin-workers-projects'].includes(normalizedPath)
-  const isAdminRoute = isAdminHomeRoute || isCreateAccountRoute || isChooseWorkersRoute || isAdminProjectPortalRoute
+  const isWorkerInvitationsRoute = normalizedPath === '#worker-invitations'
+  const isAdminMeetingRoomRoute = ['#admin-meeting-room', '#admin-meeting'].includes(normalizedPath)
+  const isAdminRoute = isAdminHomeRoute || isCreateAccountRoute || isChooseWorkersRoute || isAdminProjectPortalRoute || isWorkerInvitationsRoute || isAdminMeetingRoomRoute
+  const isWorkerSetupRoute = normalizedPath === '#worker-setup'
   const isPortal4Route = ['#project-portal', '#portal4', '#projects'].includes(normalizedPath)
   const isPortal5Route = normalizedPath === '#portal5'
   const isPortal6Route = normalizedPath === '#portal6'
@@ -55,8 +61,35 @@ function App() {
   return (
     <main className={`grid min-h-svh justify-items-center items-stretch ${isAdminRoute ? 'p-0' : isProjectsRoute ? 'p-2' : 'p-[12px] max600:p-[8px]'} ${isWorkerUploadRoute || isWorkerUploadSuccessRoute || isWorkerComplaintRoute ? 'bg-canvas' : ''}`}>
       <div className={`relative flex flex-col overflow-hidden bg-surface ${isAdminRoute ? 'min-h-svh w-full' : 'min-h-[calc(100svh-24px)] w-[min(1440px,100%)] rounded-2xl max600:min-h-[calc(100svh-16px)] max600:rounded-xl'} ${isProjectsRoute ? 'min-h-[calc(100svh-16px)]' : ''}`}>
-        <Navbar key={currentPath} currentPath={isProjectsRoute ? '#project-portal' : isProfileRoute || isEditProfileRoute ? '#profile' : currentPath} pageTitle={isAdminHomeRoute || isCreateAccountRoute ? 'Administrator Portal' : isChooseWorkersRoute ? 'Choose Workers Account' : isAdminProjectPortalRoute ? 'Workers Project Portal' : isWorkerComplaintRoute ? 'Workers Complaint Portal' : isWorkerUploadRoute || isWorkerUploadSuccessRoute ? 'Upload Workers Projects' : undefined} compact={isAdminRoute} />
-        {isAdminHomeRoute ? <Adminhomepage /> : isChooseWorkersRoute ? <Chooseworkers /> : isCreateAccountRoute ? <Createaccount /> : isAdminProjectPortalRoute ? <Workersprojectportal /> : isPaymentStatusRoute ? <PaymentStatus /> : isProfileRoute ? <Profile /> : isEditProfileRoute ? <EditProfilePage /> : isWorkerComplaintRoute ? <WorkersComplaintNote /> : isUcpRoute ? <Ucp /> : isPusRoute ? <Pus /> : isWorkerUploadSuccessRoute || isWorkerUploadRoute ? <WorkersProjectPortal3 /> : isWorkerProjectsRoute ? <CompleteOrPendingWorkersProject /> : isMeetingRoomRoute ? <Meetingroom /> : isChatRoomRoute ? <ChatRoom /> : isPortal6Route ? <Portal6 /> : isPortal5Route ? <Portal5 /> : isPortal4Route ? <Portal4 /> : <SignIn />}
+        <Navbar
+          key={`navbar-${currentPath}`}
+          variant={isAdminRoute ? 'admin' : 'worker'}
+          currentPath={isAdminRoute
+            ? isAdminHomeRoute ? '#admin-home' : isChooseWorkersRoute ? '#choose-workers' : isCreateAccountRoute ? '#create-account' : isWorkerInvitationsRoute ? '#worker-invitations' : isAdminMeetingRoomRoute ? '#admin-meeting-room' : '#workers-project-portal'
+            : isProjectsRoute ? '#project-portal' : isProfileRoute || isEditProfileRoute ? '#profile' : currentPath}
+          pageTitle={isWorkerComplaintRoute ? 'Workers Complaint Portal' : isWorkerUploadRoute || isWorkerUploadSuccessRoute ? 'Upload Workers Projects' : undefined}
+        />
+        {isAdminHomeRoute ? <Adminhomepage />
+          : isChooseWorkersRoute ? <Chooseworkers />
+            : isCreateAccountRoute ? <Createaccount />
+              : isWorkerInvitationsRoute ? <WorkerInvitations />
+                : isAdminMeetingRoomRoute ? <Meetingroom key="admin-meeting-room" isAdmin />
+                  : isAdminProjectPortalRoute ? <Workersprojectportal key={`admin-projects-${currentPath}`} workerId={routeQuery.get('worker') || ''} />
+                  : isWorkerSetupRoute ? <WorkerProfileSetup key={`worker-setup-${currentPath}`} invitationId={routeQuery.get('invite') || ''} />
+                    : isPaymentStatusRoute ? <PaymentStatus />
+                      : isProfileRoute ? <Profile />
+                        : isEditProfileRoute ? <EditProfilePage />
+                          : isWorkerComplaintRoute ? <WorkersComplaintNote />
+                            : isUcpRoute ? <Ucp key={`worker-upload-${currentPath}`} />
+                              : isPusRoute ? <Pus key={`worker-upload-success-${currentPath}`} />
+                                : isWorkerUploadSuccessRoute || isWorkerUploadRoute ? <WorkersProjectPortal3 />
+                                  : isWorkerProjectsRoute ? <CompleteOrPendingWorkersProject />
+                                    : isMeetingRoomRoute ? <Meetingroom key="worker-meeting-room" />
+                                      : isChatRoomRoute ? <ChatRoom />
+                                        : isPortal6Route ? <Portal6 key={`worker-portal6-${currentPath}`} />
+                                          : isPortal5Route ? <Portal5 key={`worker-portal5-${currentPath}`} />
+                                            : isPortal4Route ? <Portal4 key={`worker-portal4-${currentPath}`} />
+                                              : <SignIn />}
       </div>
     </main>
   )

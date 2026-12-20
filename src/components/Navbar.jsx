@@ -10,6 +10,15 @@ const navLinks = [
   { label: 'Sign In', href: '#signin', signIn: true },
 ]
 
+const adminNavLinks = [
+  { label: 'Dashboard', href: '#admin-home' },
+  { label: 'Worker Accounts', href: '#choose-workers' },
+  { label: 'Create Account', href: '#create-account' },
+  { label: 'Projects', href: '#workers-project-portal' },
+  { label: 'Meeting Room', href: '#admin-meeting-room' },
+  { label: 'Invitations', href: '#worker-invitations' },
+]
+
 function AiToolsMenu({ open, onToggle, pageTitle }) {
   return (
     <div className={`relative ${pageTitle ? 'justify-self-end' : 'max600:px-2 max600:py-[5px]'}`}>
@@ -33,17 +42,67 @@ function AiToolsMenu({ open, onToggle, pageTitle }) {
   )
 }
 
-function Navbar({ currentPath = '#signin', pageTitle, compact = false }) {
+function AdminNavigation({ currentPath }) {
   const [menuOpen, setMenuOpen] = useState(false)
-  const [toolsOpen, setToolsOpen] = useState(false)
 
   return (
-    <header className={`relative z-[5] mx-auto flex min-h-[120px] w-[min(90%,1280px)] items-center justify-between gap-6 min1100:min-h-[124px] max700:min-h-[112px] max700:w-[89%] max600:min-h-[76px] ${compact ? 'admin-compact-header min-h-[84px] min1100:min-h-[88px] w-[min(92%,1340px)] max700:min-h-[72px] max600:min-h-[64px] max600:w-[92%]' : pageTitle ? 'min-h-[120px] w-[min(92%,1280px)] max600:min-h-[112px] max600:w-[92%] max380:min-h-[92px]' : ''}`}>
-      <a className="inline-flex shrink-0 items-center gap-2" href="#signin" aria-label="JM home">
+    <header className="relative z-[5] mx-auto flex min-h-[120px] w-[min(90%,1280px)] items-center justify-between gap-6 min1100:min-h-[124px] max700:min-h-[112px] max700:w-[89%] max600:min-h-[76px]">
+      <a className="inline-flex shrink-0 items-center" href="#admin-home" aria-label="Admin dashboard">
         <span className="grid size-[32px] place-items-center rounded-full bg-blue text-white shadow-[0_2px_8px_rgb(18_96_245_/_18%)] max600:size-[32px]" aria-hidden="true">
           <img src={godsentLogo} alt="" className="size-[19px] object-contain" />
         </span>
-        <span className="font-display text-[22px] font-extrabold leading-none tracking-[-.05em] text-[#25364a]">JM</span>
+      </a>
+
+      <button
+        className="hidden size-[44px] place-items-center rounded-lg border border-line bg-white text-ink max600:ml-auto max600:grid max600:h-11 max600:w-11"
+        type="button"
+        aria-label={menuOpen ? 'Close admin navigation' : 'Open admin navigation'}
+        aria-expanded={menuOpen}
+        aria-controls="admin-navigation"
+        onClick={() => setMenuOpen((open) => !open)}
+      >
+        {menuOpen ? <X size={22} /> : <Menu size={22} />}
+      </button>
+      <nav
+        id="admin-navigation"
+        className={`flex items-center justify-end gap-[clamp(20px,2.8vw,40px)] whitespace-nowrap text-[14px] font-bold text-muted max700:gap-[clamp(14px,2vw,22px)] max700:text-[13px] max600:absolute max600:top-[64px] max600:right-0 max600:left-0 max600:items-stretch max600:gap-0 max600:rounded-xl max600:border max600:border-line max600:bg-white max600:p-3 max600:text-[14px] max600:shadow-[0_14px_34px_rgb(34_49_75_/_14%)] ${menuOpen ? 'max600:flex max600:flex-col' : 'max600:hidden'}`}
+        aria-label="Admin navigation"
+      >
+        {adminNavLinks.map((link) => {
+          const active = currentPath === link.href
+          return (
+            <a
+              key={link.href}
+              href={link.href}
+              className={`transition-colors duration-[180ms] hover:text-blue max600:p-[12px] ${active ? 'text-blue' : ''}`.trim()}
+              aria-current={active ? 'page' : undefined}
+              onClick={() => setMenuOpen(false)}
+            >
+              {link.label}
+            </a>
+          )
+        })}
+      </nav>
+    </header>
+  )
+}
+
+function Navbar({ currentPath = '#signin', pageTitle, variant = 'worker' }) {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [toolsOpen, setToolsOpen] = useState(false)
+
+  if (variant === 'admin') {
+    return <AdminNavigation currentPath={currentPath} />
+  }
+
+  const workerId = new URLSearchParams(window.location.hash.split('?')[1] || '').get('worker')
+
+  return (
+    <header className={`relative z-[5] mx-auto flex min-h-[120px] w-[min(90%,1280px)] items-center justify-between gap-6 min1100:min-h-[124px] max700:min-h-[112px] max700:w-[89%] max600:min-h-[76px] ${pageTitle ? 'min-h-[120px] w-[min(92%,1280px)] max600:min-h-[112px] max600:w-[92%] max380:min-h-[92px]' : ''}`}>
+      <a className="inline-flex shrink-0 items-center" href="#signin" aria-label="Home">
+        <span className="grid size-[32px] place-items-center rounded-full bg-blue text-white shadow-[0_2px_8px_rgb(18_96_245_/_18%)] max600:size-[32px]" aria-hidden="true">
+          <img src={godsentLogo} alt="" className="size-[19px] object-contain" />
+        </span>
       </a>
 
       {pageTitle ? (
@@ -72,16 +131,21 @@ function Navbar({ currentPath = '#signin', pageTitle, compact = false }) {
             className={`flex items-center justify-end gap-[clamp(20px,2.8vw,40px)] whitespace-nowrap text-[14px] font-bold text-muted max700:gap-[clamp(14px,2vw,22px)] max700:text-[13px] max600:absolute max600:top-[64px] max600:right-0 max600:left-0 max600:items-stretch max600:gap-0 max600:rounded-xl max600:border max600:border-line max600:bg-white max600:p-3 max600:text-[14px] max600:shadow-[0_14px_34px_rgb(34_49_75_/_14%)] ${menuOpen ? 'max600:flex max600:flex-col' : 'max600:hidden'}`}
             aria-label="Main navigation"
           >
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className={`transition-colors duration-[180ms] hover:text-blue max600:p-[12px] ${link.signIn ? 'text-[#1f2d40]' : ''} ${currentPath === link.href ? 'text-blue' : ''}`.trim()}
-                aria-current={currentPath === link.href ? 'page' : undefined}
-              >
-                {link.label}
-              </a>
-            ))}
+            {navLinks.map((link) => {
+              const href = link.href === '#project-portal' && workerId
+                ? `#project-portal?worker=${encodeURIComponent(workerId)}`
+                : link.href
+              return (
+                <a
+                  key={link.href}
+                  href={href}
+                  className={`transition-colors duration-[180ms] hover:text-blue max600:p-[12px] ${link.signIn ? 'text-[#1f2d40]' : ''} ${currentPath === link.href ? 'text-blue' : ''}`.trim()}
+                  aria-current={currentPath === link.href ? 'page' : undefined}
+                >
+                  {link.label}
+                </a>
+              )
+            })}
             <AiToolsMenu open={toolsOpen} onToggle={() => setToolsOpen((open) => !open)} />
           </nav>
         </>

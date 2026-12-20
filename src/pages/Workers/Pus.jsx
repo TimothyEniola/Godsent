@@ -1,10 +1,11 @@
 import { CircleCheck, FileArchive } from 'lucide-react'
+import { getCurrentWorkerId, getWorkerRouteHash } from '../../utils/assignedProjects.js'
 import { readProjectUploads } from '../../utils/projectUploads.js'
 
 function getReturnPath() {
   const params = new URLSearchParams(window.location.hash.split('?')[1] || '')
   const returnTo = params.get('returnTo')
-  return ['portal5', 'portal6'].includes(returnTo) ? `#${returnTo}` : '#project-portal'
+  return getWorkerRouteHash(['portal5', 'portal6'].includes(returnTo) ? returnTo : 'project-portal', getCurrentWorkerId())
 }
 
 function Pus() {
@@ -13,7 +14,7 @@ function Pus() {
   let loadError = ''
 
   try {
-    latestUpload = readProjectUploads()[0] || null
+    latestUpload = readProjectUploads(getCurrentWorkerId())[0] || null
   } catch (error) {
     loadError = error instanceof Error ? error.message : 'The saved submission could not be read.'
   }

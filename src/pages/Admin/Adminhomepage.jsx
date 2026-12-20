@@ -4,7 +4,7 @@ import portalIllustration from '../../assets/signin-portal-illustration.svg'
 const adminLinks = [
   { label: 'Create Workers Account', href: '#create-account' },
   { label: 'Workers Project Portal', href: '#workers-project-portal' },
-  { label: 'Meeting Room', href: '#meeting-room' },
+  { label: 'Meeting Room', href: '#admin-meeting-room' },
   { label: 'Chat Room', href: '#meeting-chat' },
   { label: 'Payment Status', href: '#payment-status' },
 ]

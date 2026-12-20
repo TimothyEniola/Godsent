@@ -1,6 +1,6 @@
 const PROJECT_UPLOADS_KEY = 'godsent-project-uploads'
 
-export function readProjectUploads() {
+export function readProjectUploads(workerId) {
   try {
     const serializedUploads = window.localStorage.getItem(PROJECT_UPLOADS_KEY)
     if (!serializedUploads) return []
@@ -16,7 +16,8 @@ export function readProjectUploads() {
     ))) {
       throw new Error('Saved project submissions are not in the expected format.')
     }
-    return uploads
+    if (workerId === undefined) return uploads
+    return uploads.filter((upload) => workerId ? upload.workerId === workerId : !upload.workerId)
   } catch (error) {
     if (error instanceof Error && error.message === 'Saved project submissions are not in the expected format.') {
       throw error
