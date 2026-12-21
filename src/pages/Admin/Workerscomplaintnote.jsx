@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowDown } from 'lucide-react'
+import { ArrowDown, ArrowLeft } from 'lucide-react'
 import { WorkerSupervisorPanel } from '../../components/Shared.jsx'
 import { portalStyles as styles } from '../../components/portalStyles.js'
 
@@ -12,6 +12,10 @@ function WorkersComplaintNote() {
         <WorkerSupervisorPanel noteTitle="Respond" />
 
         <div className="min-w-0" aria-labelledby="workers-complaint-title">
+          <a className="mb-5 inline-flex min-h-9 items-center gap-2 text-[13px] font-semibold text-[#53657d] hover:text-blue focus-visible:rounded-sm" href="#payment-status">
+            <ArrowLeft size={16} aria-hidden="true" />
+            Back to payment status
+          </a>
           <h2 id="workers-complaint-title" className={styles.workerComplaintHeading}>Workers Complaint Note</h2>
           <textarea
             className={styles.workerComplaintField}
