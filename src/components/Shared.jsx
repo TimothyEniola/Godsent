@@ -1,9 +1,22 @@
-import { useState } from 'react'
-import { ArrowRight, BadgePlus, FileText, UserRound } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { BadgePlus, FileText, UserRound } from 'lucide-react'
 import { portalStyles as styles } from './portalStyles.js'
+import { getCurrentWorkerId } from '../utils/assignedProjects.js'
+import { readSupervisorNote, SUPERVISOR_NOTES_KEY } from '../utils/supervisorNotes.js'
 
 function WorkerSupervisorPanel({ noteTitle = 'Supervisor Note' }) {
-  const [noteOpen, setNoteOpen] = useState(false)
+  const [note, setNote] = useState(() => readSupervisorNote(getCurrentWorkerId()))
+
+  useEffect(() => {
+    const refreshNote = (event) => {
+      if (event.key === SUPERVISOR_NOTES_KEY || event.key === null) {
+        setNote(readSupervisorNote(getCurrentWorkerId()))
+      }
+    }
+
+    window.addEventListener('storage', refreshNote)
+    return () => window.removeEventListener('storage', refreshNote)
+  }, [])
 
   return (
     <aside className={`${styles.supervisor} max620:min-h-0`} aria-labelledby="worker-upload-supervisor-title">
@@ -24,18 +37,8 @@ function WorkerSupervisorPanel({ noteTitle = 'Supervisor Note' }) {
       </div>
       <section aria-labelledby="worker-upload-note-title">
         <h3 id="worker-upload-note-title" className={styles.noteTitle}>{noteTitle}</h3>
-        <div className={`${styles.note} relative`} aria-label="Supervisor note">
-          <p className="sr-only">No supervisor note is currently displayed.</p>
-          <button
-            className={styles.workerUploadNoteButton}
-            type="button"
-            aria-label={noteOpen ? 'Close supervisor note details' : 'Open supervisor note details'}
-            aria-expanded={noteOpen}
-            onClick={() => setNoteOpen((open) => !open)}
-          >
-            <ArrowRight size={14} aria-hidden="true" />
-          </button>
-          {noteOpen && <span className={styles.workerUploadNotePopover} role="status">No supervisor note has been posted yet.</span>}
+        <div className={styles.note} aria-label="Supervisor note">
+          <p className="m-0 whitespace-pre-wrap text-[12px] leading-[1.6] text-[#607089]">{note || 'No supervisor note has been posted yet.'}</p>
         </div>
       </section>
     </aside>

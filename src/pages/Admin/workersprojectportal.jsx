@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowDown, BadgePlus, Check, Clock3, FileText, Info, UserRound, X } from 'lucide-react'
 import { ASSIGNED_PROJECTS_KEY, readAssignedProjects, saveAssignedProject } from '../../utils/assignedProjects.js'
 import { findWorkerAccount } from '../../utils/profileStorage.js'
+import { saveSupervisorNote } from '../../utils/supervisorNotes.js'
 
 const MAX_FILE_SIZE = 100 * 1024 * 1024
 const ACCEPTED_EXTENSIONS = new Set(['pdf', 'docx', 'zip', 'jpg', 'jpeg', 'png'])
@@ -42,6 +43,8 @@ function Workersprojectportal({ workerId = '' }) {
   const [activeView, setActiveView] = useState('assign')
   const [message, setMessage] = useState(null)
   const [isSending, setIsSending] = useState(false)
+  const [supervisorNote, setSupervisorNote] = useState('')
+  const [noteMessage, setNoteMessage] = useState('')
 
   useEffect(() => {
     const refreshProjects = (event) => {
@@ -133,8 +136,20 @@ function Workersprojectportal({ workerId = '' }) {
     setMessage(null)
   }
 
+  function handleSendSupervisorNote(event) {
+    event.preventDefault()
+    if (workerId && !worker) {
+      setNoteMessage('This worker account could not be found.')
+      return
+    }
+
+    const result = saveSupervisorNote(supervisorNote, workerId)
+    setNoteMessage(result.error || 'Supervisor note sent. It is available in this browser preview.')
+    if (result.note) setSupervisorNote('')
+  }
+
   return (
-    <section className="relative mx-auto mt-0 w-[min(94%,1200px)] flex-1 pb-12 text-[#15283f] max760:w-[min(90%,640px)] max460:w-[94%]" aria-label={worker ? `Project portal for ${worker.name}` : 'Workers project portal'}>
+    <section className="relative mx-auto mt-0 w-[min(90%,1280px)] flex-1 pb-12 text-[#15283f] max760:w-[min(90%,640px)] max460:w-[90%]" aria-label={worker ? `Project portal for ${worker.name}` : 'Workers project portal'}>
       {worker && (
         <header className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-line pb-4">
           <div>
@@ -168,10 +183,23 @@ function Workersprojectportal({ workerId = '' }) {
             ))}
           </nav>
 
-          <div>
+          <form onSubmit={handleSendSupervisorNote}>
             <h3 className="mt-0 mb-[10px] text-[12px] font-semibold uppercase text-[#798ba6]">Supervisor Note</h3>
-            <p className="m-0 min-h-[112px] rounded-lg bg-white p-3 text-[12px] leading-[1.6] text-[#607089]">Good morning. Please confirm project details and attach the project file before sending.</p>
-          </div>
+            <label className="sr-only" htmlFor="admin-supervisor-note">Supervisor note</label>
+            <textarea
+              className="min-h-[112px] w-full resize-y rounded-lg border-0 bg-white p-3 text-[12px] leading-[1.6] text-[#203247] outline-hidden focus-visible:outline-2 focus-visible:outline-blue/40"
+              id="admin-supervisor-note"
+              value={supervisorNote}
+              onChange={(event) => {
+                setSupervisorNote(event.target.value)
+                setNoteMessage('')
+              }}
+              maxLength={1000}
+              placeholder="Type a note for the worker"
+            />
+            <button className="mt-3 min-h-10 w-full cursor-pointer rounded-lg border-0 bg-blue px-4 text-[13px] font-bold text-white transition-colors hover:bg-blue-dark" type="submit">Send Note</button>
+            {noteMessage && <p className="mt-2 mb-0 text-[11px] leading-[1.4] text-[#52647d]" role="status">{noteMessage}</p>}
+          </form>
         </aside>
 
         <main className="min-w-0 max760:order-1" aria-live="polite">
@@ -263,7 +291,7 @@ function Workersprojectportal({ workerId = '' }) {
         </main>
       </div>
 
-      <button className="absolute right-[-16px] bottom-3 grid size-10 cursor-pointer place-items-center rounded-full text-[#3c4043] transition-transform hover:translate-y-1 focus-visible:outline-2 focus-visible:outline-blue max760:right-0" type="button" aria-label="Scroll to the bottom of the project portal" onClick={() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })}>
+      <button className="absolute right-0 bottom-3 grid size-10 cursor-pointer place-items-center rounded-full text-[#3c4043] transition-transform hover:translate-y-1 focus-visible:outline-2 focus-visible:outline-blue" type="button" aria-label="Scroll to the bottom of the project portal" onClick={() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })}>
         <ArrowDown className="size-7" size={28} strokeWidth={3} aria-hidden="true" />
       </button>
     </section>

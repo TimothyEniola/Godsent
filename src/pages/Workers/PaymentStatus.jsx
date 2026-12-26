@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowDown, ArrowRight, ChevronRight, MessageSquareText } from 'lucide-react'
+import { ArrowDown, ChevronRight } from 'lucide-react'
 
 const months = [
   'January', 'February', 'March', 'April',
@@ -11,7 +11,7 @@ function PaymentStatus() {
   const [selectedMonth, setSelectedMonth] = useState('January')
 
   return (
-    <main className="relative mx-auto mt-[-px] grid w-[min(91%,1160px)] flex-1 grid-cols-[minmax(0,1fr)_clamp(220px,25vw,300px)] content-start gap-x-[clamp(24px,4vw,48px)] gap-y-5 pb-8 text-ink max760:grid-cols-1 max600:w-[92%] max600:pb-6 print:w-full print:pb-0" aria-labelledby="payment-status-title">
+    <main className="relative mx-auto mt-0 grid w-[min(90%,1280px)] flex-1 grid-cols-1 content-start gap-y-5 pb-8 text-ink max600:w-[89%] max600:pb-6 print:w-full print:pb-0" aria-labelledby="payment-status-title">
       <h1 id="payment-status-title" className="col-span-full m-0 text-center font-display text-[24px] font-extrabold leading-[1.25] tracking-[-.05em] text-[#203247]">
         Payment <span className="text-blue">Status</span>
       </h1>
@@ -76,17 +76,7 @@ function PaymentStatus() {
         </footer>
       </div>
 
-      <aside className="self-start rounded-xl border border-line bg-portal-panel p-5 text-[#203247] max760:mt-1 max460:p-4 print:hidden" aria-labelledby="workers-complaint-title">
-        <MessageSquareText className="mb-4 text-blue" size={24} aria-hidden="true" />
-        <h2 id="workers-complaint-title" className="m-0 font-display text-[15px] font-extrabold leading-[1.3]">Workers Complaint</h2>
-        <p className="mb-4 mt-2 text-[13px] leading-[1.5] text-[#63768f]">Have a concern? View the workers complaint page.</p>
-        <a className="group inline-flex min-h-10 items-center gap-2 text-[13px] font-bold text-blue hover:text-blue-dark focus-visible:rounded-sm" href="#workers-complaint-note">
-          View workers complaint
-          <ArrowRight className="transition-transform group-hover:translate-x-1" size={17} aria-hidden="true" />
-        </a>
-      </aside>
-
-      <button className="absolute right-[-29px] bottom-1 grid size-8 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-[#414448] transition-transform duration-[180ms] hover:translate-y-0.5 max700:right-[-8px] max600:right-[-3px] max600:bottom-0 print:hidden" type="button" aria-label="Scroll to the bottom of payment status" onClick={() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })}>
+      <button className="absolute right-0 bottom-1 grid size-8 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-[#414448] transition-transform duration-[180ms] hover:translate-y-0.5 max600:bottom-0 print:hidden" type="button" aria-label="Scroll to the bottom of payment status" onClick={() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })}>
         <ArrowDown size={24} fill="currentColor" strokeWidth={2.5} aria-hidden="true" />
       </button>
     </main>

@@ -20,7 +20,7 @@ function Pus() {
   }
 
   return (
-    <section className="relative mx-auto flex min-h-[max(440px,calc(100svh-170px))] w-[min(92%,1000px)] flex-1 flex-col items-center justify-center px-4 pb-14 pt-6 text-center text-[#203247] max620:min-h-[max(400px,calc(100svh-140px))] max620:w-[90%] max460:w-[94%]" aria-labelledby="pus-title">
+    <section className="relative mx-auto flex min-h-[max(440px,calc(100svh-170px))] w-[min(90%,1000px)] flex-1 flex-col items-center justify-center px-4 pb-14 pt-6 text-center text-[#203247] max620:min-h-[max(400px,calc(100svh-140px))] max620:w-[89%] max460:w-[89%]" aria-labelledby="pus-title">
       {loadError ? (
         <>
           <h1 id="pus-title" className="m-0 font-display text-[28px] font-extrabold text-[#203247] max460:text-2xl">Submission status unavailable</h1>

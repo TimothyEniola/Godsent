@@ -12,7 +12,7 @@ const adminLinks = [
 function Adminhomepage() {
   return (
     <section
-      className="admin-home-reveal relative mx-auto flex w-[min(92%,1340px)] flex-1 flex-col justify-center px-2 py-4 max700:py-6 max480:py-4"
+      className="admin-home-reveal relative mx-auto flex w-[min(90%,1280px)] flex-1 flex-col justify-center px-2 py-4 max700:py-6 max480:py-4"
       aria-label="Administrator portal home"
     >
       <div className="grid w-full grid-cols-[minmax(340px,480px)_minmax(360px,1fr)] items-center justify-between gap-[clamp(24px,5vw,84px)] max900:grid-cols-[minmax(300px,420px)_minmax(300px,1fr)] max700:grid-cols-1 max700:gap-8">

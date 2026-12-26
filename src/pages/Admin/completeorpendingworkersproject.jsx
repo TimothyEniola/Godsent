@@ -1,6 +1,8 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowDown, Bell, Check, CloudUpload, FileText, Info, UserRound } from 'lucide-react'
 import { portalStyles as styles } from '../../components/portalStyles.js'
+import { getCurrentWorkerId } from '../../utils/assignedProjects.js'
+import { readSupervisorNote, SUPERVISOR_NOTES_KEY } from '../../utils/supervisorNotes.js'
 
 const MAX_FILE_SIZE = 100 * 1024 * 1024
 const ACCEPTED_EXTENSIONS = new Set(['pdf', 'docx', 'zip', 'jpg', 'jpeg', 'png'])
@@ -25,6 +27,18 @@ function CompleteOrPendingWorkersProject() {
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [selectedFile, setSelectedFile] = useState(null)
   const [notice, setNotice] = useState(null)
+  const [supervisorNote, setSupervisorNote] = useState(() => readSupervisorNote(getCurrentWorkerId()))
+
+  useEffect(() => {
+    const refreshNote = (event) => {
+      if (event.key === SUPERVISOR_NOTES_KEY || event.key === null) {
+        setSupervisorNote(readSupervisorNote(getCurrentWorkerId()))
+      }
+    }
+
+    window.addEventListener('storage', refreshNote)
+    return () => window.removeEventListener('storage', refreshNote)
+  }, [])
 
   const pendingCount = projects.filter((project) => project.status === 'pending').length
   const completedCount = projects.filter((project) => project.status === 'completed').length
@@ -71,7 +85,7 @@ function CompleteOrPendingWorkersProject() {
   }
 
   return (
-    <section className={`${styles.page} max620:mt-[-7px] max620:w-[min(88%,600px)] max620:pb-12 max620:pl-[14px] max460:w-[92%] max460:pl-3`} aria-labelledby="worker-projects-title">
+    <section className={`${styles.page} max620:mt-[-7px] max620:w-[min(88%,600px)] max620:pb-12 max620:pl-[14px] max460:w-[89%] max460:pl-3`} aria-labelledby="worker-projects-title">
       <header className={`${styles.heading} flex items-start justify-between`}>
         <div>
           <h1 id="worker-projects-title" className={styles.title}>Hello, <span className={styles.titleAccent}>Godsent!</span></h1>
@@ -177,7 +191,9 @@ function CompleteOrPendingWorkersProject() {
           </nav>
           <section aria-labelledby="worker-supervisor-note-title">
             <h3 id="worker-supervisor-note-title" className={styles.noteTitle}>Supervisor Note</h3>
-            <div className={`${styles.note} max620:min-h-[60px]`} aria-label="Supervisor note, currently blank" />
+            <div className={`${styles.note} max620:min-h-[60px]`} aria-label="Supervisor note">
+              <p className="m-0 whitespace-pre-wrap text-[12px] leading-[1.6] text-[#607089]">{supervisorNote || 'No supervisor note has been posted yet.'}</p>
+            </div>
           </section>
         </aside>
       </div>

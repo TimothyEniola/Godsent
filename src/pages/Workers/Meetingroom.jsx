@@ -190,7 +190,7 @@ function Meetingroom({ isAdmin = false }) {
 
   return (
     <main
-      className="relative mx-auto mt-[-10px] mb-[20px] flex min-h-[max(420px,calc(100svh-150px))] w-[min(88%,1160px)] flex-1 flex-col pb-[24px] text-ink max700:min-h-[max(440px,calc(100svh-150px))] max560:mt-0 max560:min-h-0 max560:w-[92%] max560:pb-[48px]"
+      className="relative mx-auto mt-[-10px] mb-[20px] flex min-h-[max(420px,calc(100svh-150px))] w-[min(90%,1280px)] flex-1 flex-col pb-[24px] text-ink max700:min-h-[max(440px,calc(100svh-150px))] max560:mt-0 max560:min-h-0 max560:w-[89%] max560:pb-[48px]"
       aria-labelledby="meeting-room-title"
     >
       {/* Top Header */}

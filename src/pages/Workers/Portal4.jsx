@@ -96,7 +96,7 @@ function Portal4() {
   const visibleProjectCount = visibleProjects.length
 
   return (
-    <section className="relative mx-auto mt-[-8px] w-[min(92%,1200px)] flex-1 pb-14 pl-10 text-[#15283f] max760:mt-[-5px] max760:w-[min(90%,640px)] max760:pb-12 max760:pl-6 max460:w-[94%] max460:pl-4" aria-labelledby="portal4-title">
+    <section className="relative mx-auto mt-[-8px] w-[min(90%,1280px)] flex-1 pb-14 pl-10 text-[#15283f] max760:mt-[-5px] max760:w-[min(90%,640px)] max760:pb-12 max760:pl-6 max460:w-[90%] max460:pl-4" aria-labelledby="portal4-title">
       <header className="relative flex min-h-12 items-start justify-between">
         <div>
           <h1 id="portal4-title" className="m-0 font-display text-[30px] font-extrabold leading-[1.12] tracking-[-.05em] text-[#203247] max460:text-2xl">Hello, <span className="text-blue">{worker?.name || 'Godsent'}!</span></h1>

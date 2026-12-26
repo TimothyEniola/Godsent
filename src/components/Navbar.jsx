@@ -46,7 +46,7 @@ function AdminNavigation({ currentPath }) {
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
-    <header className="relative z-[5] mx-auto flex min-h-[120px] w-[min(90%,1280px)] items-center justify-between gap-6 min1100:min-h-[124px] max700:min-h-[112px] max700:w-[89%] max600:min-h-[76px]">
+    <header className="relative z-[5] mx-auto flex min-h-[120px] w-[min(90%,1280px)] items-center justify-start gap-[clamp(20px,3.5vw,50px)] min1100:min-h-[124px] max900:min-h-[112px] max900:w-[90%] max900:gap-5 max600:min-h-[76px]">
       <a className="inline-flex shrink-0 items-center" href="#admin-home" aria-label="Admin dashboard">
         <span className="grid size-[32px] place-items-center rounded-full bg-blue text-white shadow-[0_2px_8px_rgb(18_96_245_/_18%)] max600:size-[32px]" aria-hidden="true">
           <img src={godsentLogo} alt="" className="size-[19px] object-contain" />
@@ -54,7 +54,7 @@ function AdminNavigation({ currentPath }) {
       </a>
 
       <button
-        className="hidden size-[44px] place-items-center rounded-lg border border-line bg-white text-ink max600:ml-auto max600:grid max600:h-11 max600:w-11"
+        className="hidden size-[44px] place-items-center rounded-lg border border-line bg-white text-ink max900:ml-auto max900:grid max900:h-11 max900:w-11"
         type="button"
         aria-label={menuOpen ? 'Close admin navigation' : 'Open admin navigation'}
         aria-expanded={menuOpen}
@@ -65,7 +65,7 @@ function AdminNavigation({ currentPath }) {
       </button>
       <nav
         id="admin-navigation"
-        className={`flex items-center justify-end gap-[clamp(20px,2.8vw,40px)] whitespace-nowrap text-[14px] font-bold text-muted max700:gap-[clamp(14px,2vw,22px)] max700:text-[13px] max600:absolute max600:top-[64px] max600:right-0 max600:left-0 max600:items-stretch max600:gap-0 max600:rounded-xl max600:border max600:border-line max600:bg-white max600:p-3 max600:text-[14px] max600:shadow-[0_14px_34px_rgb(34_49_75_/_14%)] ${menuOpen ? 'max600:flex max600:flex-col' : 'max600:hidden'}`}
+        className={`flex flex-1 items-center justify-between gap-[clamp(20px,2.8vw,40px)] whitespace-nowrap text-[14px] font-bold text-muted max700:gap-[clamp(14px,2vw,22px)] max700:text-[13px] max900:absolute max900:top-[64px] max900:right-0 max900:left-0 max900:items-stretch max900:gap-0 max900:rounded-xl max900:border max900:border-line max900:bg-white max900:p-3 max900:text-[14px] max900:shadow-[0_14px_34px_rgb(34_49_75_/_14%)] ${menuOpen ? 'max900:flex max900:flex-col' : 'max900:hidden'}`}
         aria-label="Admin navigation"
       >
         {adminNavLinks.map((link) => {
@@ -98,7 +98,7 @@ function Navbar({ currentPath = '#signin', pageTitle, variant = 'worker' }) {
   const workerId = new URLSearchParams(window.location.hash.split('?')[1] || '').get('worker')
 
   return (
-    <header className={`relative z-[5] mx-auto flex min-h-[120px] w-[min(90%,1280px)] items-center justify-between gap-6 min1100:min-h-[124px] max700:min-h-[112px] max700:w-[89%] max600:min-h-[76px] ${pageTitle ? 'min-h-[120px] w-[min(92%,1280px)] max600:min-h-[112px] max600:w-[92%] max380:min-h-[92px]' : ''}`}>
+    <header className={`relative z-[5] mx-auto flex min-h-[120px] w-[min(90%,1280px)] items-center ${pageTitle ? 'justify-between' : 'justify-start'} gap-[clamp(20px,3.5vw,50px)] min1100:min-h-[124px] max900:min-h-[112px] max900:w-[90%] max900:gap-5 max600:min-h-[76px] ${pageTitle ? 'min-h-[120px] w-[min(90%,1280px)] max600:min-h-[112px] max380:min-h-[92px]' : ''}`}>
       <a className="inline-flex shrink-0 items-center" href="#signin" aria-label="Home">
         <span className="grid size-[32px] place-items-center rounded-full bg-blue text-white shadow-[0_2px_8px_rgb(18_96_245_/_18%)] max600:size-[32px]" aria-hidden="true">
           <img src={godsentLogo} alt="" className="size-[19px] object-contain" />
@@ -117,7 +117,7 @@ function Navbar({ currentPath = '#signin', pageTitle, variant = 'worker' }) {
       ) : (
         <>
           <button
-            className="hidden size-[44px] place-items-center rounded-lg border border-line bg-white text-ink max600:ml-auto max600:grid max600:h-11 max600:w-11"
+            className="hidden size-[44px] place-items-center rounded-lg border border-line bg-white text-ink max900:ml-auto max900:grid max900:h-11 max900:w-11"
             type="button"
             aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
             aria-expanded={menuOpen}
@@ -128,7 +128,7 @@ function Navbar({ currentPath = '#signin', pageTitle, variant = 'worker' }) {
           </button>
           <nav
             id="primary-navigation"
-            className={`flex items-center justify-end gap-[clamp(20px,2.8vw,40px)] whitespace-nowrap text-[14px] font-bold text-muted max700:gap-[clamp(14px,2vw,22px)] max700:text-[13px] max600:absolute max600:top-[64px] max600:right-0 max600:left-0 max600:items-stretch max600:gap-0 max600:rounded-xl max600:border max600:border-line max600:bg-white max600:p-3 max600:text-[14px] max600:shadow-[0_14px_34px_rgb(34_49_75_/_14%)] ${menuOpen ? 'max600:flex max600:flex-col' : 'max600:hidden'}`}
+            className={`flex flex-1 items-center justify-between gap-[clamp(20px,2.8vw,40px)] whitespace-nowrap text-[14px] font-bold text-muted max700:gap-[clamp(14px,2vw,22px)] max700:text-[13px] max900:absolute max900:top-[64px] max900:right-0 max900:left-0 max900:items-stretch max900:gap-0 max900:rounded-xl max900:border max900:border-line max900:bg-white max900:p-3 max900:text-[14px] max900:shadow-[0_14px_34px_rgb(34_49_75_/_14%)] ${menuOpen ? 'max900:flex max900:flex-col' : 'max900:hidden'}`}
             aria-label="Main navigation"
           >
             {navLinks.map((link) => {

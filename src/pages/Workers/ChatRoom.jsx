@@ -127,7 +127,7 @@ function ChatRoom() {
   }
 
   return (
-    <section className="relative mx-auto mt-[-18px] mb-5 min-h-[max(520px,calc(100svh-150px))] w-[min(96%,1280px)] flex-1 bg-[#f3f7ff] px-5 pt-5 pb-16 text-[#1d2e43] max700:min-h-[max(560px,calc(100svh-150px))] max700:w-[min(96%,760px)] max700:px-5 max480:mt-[-14px] max480:min-h-[max(600px,calc(100svh-120px))] max480:w-[96%] max480:px-3 max480:pt-4 max480:pb-16" aria-labelledby="chatroom-title">
+    <section className="relative mx-auto mt-[-18px] mb-5 min-h-[max(520px,calc(100svh-150px))] w-[min(90%,1280px)] flex-1 bg-[#f3f7ff] px-5 pt-5 pb-16 text-[#1d2e43] max700:min-h-[max(560px,calc(100svh-150px))] max700:w-[min(89%,760px)] max700:px-5 max480:mt-[-14px] max480:min-h-[max(600px,calc(100svh-120px))] max480:w-[89%] max480:px-3 max480:pt-4 max480:pb-16" aria-labelledby="chatroom-title">
       <div className="grid h-full min-h-[440px] grid-cols-[minmax(0,1fr)_230px] gap-[clamp(28px,4vw,44px)] max700:grid-cols-1 max700:gap-5 max480:gap-4">
         <section className="flex min-h-0 min-w-0 flex-col max700:min-h-[440px] max480:min-h-[460px]" aria-label="Team conversation">
           <header className="grid flex-[0_0_60px] content-start justify-items-center text-center max480:flex-[0_0_56px]">

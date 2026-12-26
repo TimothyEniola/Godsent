@@ -99,7 +99,7 @@ function Ucp() {
   const fieldClassName = 'h-[50px] w-full min-w-0 rounded-lg border border-transparent bg-field px-4 text-[14px] text-[#203247] placeholder:text-[#98a4b6] focus:border-[#8ab0ff] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue/15'
 
   return (
-    <section className="relative mx-auto mt-[-8px] w-[min(92%,1200px)] flex-1 pb-14 text-[#15283f] max620:mt-[-4px] max620:w-[90%] max620:pb-12 max460:w-[94%]" aria-labelledby="ucp-title">
+    <section className="relative mx-auto mt-[-8px] w-[min(90%,1280px)] flex-1 pb-14 text-[#15283f] max620:mt-[-4px] max620:w-[90%] max620:pb-12 max460:w-[90%]" aria-labelledby="ucp-title">
       <header className="mb-7">
         <h1 id="ucp-title" className="m-0 font-display text-[30px] font-extrabold leading-[1.12] tracking-[-.05em] text-[#203247] max460:text-2xl">Hello, <span className="text-blue">Godsent!</span></h1>
       </header>

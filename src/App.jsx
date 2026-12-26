@@ -8,7 +8,6 @@ import ChatRoom from './pages/Workers/ChatRoom.jsx'
 import Meetingroom from './pages/Workers/Meetingroom.jsx'
 import CompleteOrPendingWorkersProject from './pages/Admin/completeorpendingworkersproject.jsx'
 import WorkersProjectPortal3 from './pages/Admin/workersprojectportal3.jsx'
-import WorkersComplaintNote from './pages/Admin/Workerscomplaintnote.jsx'
 import Adminhomepage from './pages/Admin/Adminhomepage.jsx'
 import Createaccount from './pages/Admin/Createaccount.jsx'
 import Chooseworkers from './pages/Admin/Chooseworkers.jsx'
@@ -50,16 +49,15 @@ function App() {
   const isWorkerProjectsRoute = ['#completeorpendingworkersproject', '#complete-or-pending-workers-project'].includes(normalizedPath)
   const isWorkerUploadRoute = ['#workersprojectportal4', '#upload-workers-projects'].includes(normalizedPath)
   const isWorkerUploadSuccessRoute = ['#workersprojectportal3', '#upload-workers-projects-success'].includes(normalizedPath)
-  const isWorkerComplaintRoute = ['#workerscomplaintnote', '#workers-complaint-note'].includes(normalizedPath)
   const isProfileRoute = normalizedPath === '#profile'
   const isEditProfileRoute = normalizedPath === '#edit-profile'
   const isPaymentStatusRoute = normalizedPath === '#payment-status'
   const isUcpRoute = normalizedPath === '#ucp' || normalizedPath === '#upload-project'
   const isPusRoute = normalizedPath === '#pus'
-  const isProjectsRoute = isPortal4Route || isPortal5Route || isPortal6Route || isWorkerProjectsRoute || isWorkerUploadRoute || isWorkerUploadSuccessRoute || isWorkerComplaintRoute || isUcpRoute || isPusRoute
+  const isProjectsRoute = isPortal4Route || isPortal5Route || isPortal6Route || isWorkerProjectsRoute || isWorkerUploadRoute || isWorkerUploadSuccessRoute || isUcpRoute || isPusRoute
 
   return (
-    <main className={`grid min-h-svh justify-items-center items-stretch ${isAdminRoute ? 'p-0' : isProjectsRoute ? 'p-2' : 'p-[12px] max600:p-[8px]'} ${isWorkerUploadRoute || isWorkerUploadSuccessRoute || isWorkerComplaintRoute ? 'bg-canvas' : ''}`}>
+    <main className={`grid min-h-svh justify-items-center items-stretch ${isAdminRoute ? 'p-0' : isProjectsRoute ? 'p-2' : 'p-[12px] max600:p-[8px]'} ${isWorkerUploadRoute || isWorkerUploadSuccessRoute ? 'bg-canvas' : ''}`}>
       <div className={`relative flex flex-col overflow-hidden bg-surface ${isAdminRoute ? 'min-h-svh w-full' : 'min-h-[calc(100svh-24px)] w-[min(1440px,100%)] rounded-2xl max600:min-h-[calc(100svh-16px)] max600:rounded-xl'} ${isProjectsRoute ? 'min-h-[calc(100svh-16px)]' : ''}`}>
         <Navbar
           key={`navbar-${currentPath}`}
@@ -67,20 +65,19 @@ function App() {
           currentPath={isAdminRoute
             ? isAdminHomeRoute ? '#admin-home' : isChooseWorkersRoute ? '#choose-workers' : isCreateAccountRoute ? '#create-account' : isWorkerInvitationsRoute ? '#worker-invitations' : isAdminMeetingRoomRoute ? '#admin-meeting-room' : '#workers-project-portal'
             : isProjectsRoute ? '#project-portal' : isProfileRoute || isEditProfileRoute ? '#profile' : currentPath}
-          pageTitle={isWorkerComplaintRoute ? 'Workers Complaint Portal' : isWorkerUploadRoute || isWorkerUploadSuccessRoute ? 'Upload Workers Projects' : undefined}
+          pageTitle={isWorkerUploadRoute || isWorkerUploadSuccessRoute ? 'Upload Workers Projects' : undefined}
         />
         {isAdminHomeRoute ? <Adminhomepage />
           : isChooseWorkersRoute ? <Chooseworkers />
             : isCreateAccountRoute ? <Createaccount />
               : isWorkerInvitationsRoute ? <WorkerInvitations />
-                : isAdminMeetingRoomRoute ? <Meetingroom key="admin-meeting-room" isAdmin />
+              : isAdminMeetingRoomRoute ? <Meetingroom key="admin-meeting-room" isAdmin />
                   : isAdminProjectPortalRoute ? <Workersprojectportal key={`admin-projects-${currentPath}`} workerId={routeQuery.get('worker') || ''} />
                   : isWorkerSetupRoute ? <WorkerProfileSetup key={`worker-setup-${currentPath}`} invitationId={routeQuery.get('invite') || ''} />
                     : isPaymentStatusRoute ? <PaymentStatus />
                       : isProfileRoute ? <Profile />
                         : isEditProfileRoute ? <EditProfilePage />
-                          : isWorkerComplaintRoute ? <WorkersComplaintNote />
-                            : isUcpRoute ? <Ucp key={`worker-upload-${currentPath}`} />
+                          : isUcpRoute ? <Ucp key={`worker-upload-${currentPath}`} />
                               : isPusRoute ? <Pus key={`worker-upload-success-${currentPath}`} />
                                 : isWorkerUploadSuccessRoute || isWorkerUploadRoute ? <WorkersProjectPortal3 />
                                   : isWorkerProjectsRoute ? <CompleteOrPendingWorkersProject />

@@ -46,6 +46,7 @@
 }
 
 @custom-variant max760 (@media (max-width: 760px));
+@custom-variant max900 (@media (max-width: 900px));
 @custom-variant max700 (@media (max-width: 700px));
 @custom-variant max620 (@media (max-width: 620px));
 @custom-variant max600 (@media (max-width: 600px));
